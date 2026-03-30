@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBCS COB & Patient Responsibility — Mastery Lab Part 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,wght@0,700;0,900;1,600&display=swap" rel="stylesheet">
+<style>
+/* ── ROOT TOKENS ── */
+:root {
+  --bg: #F5F4F0;
+  --card: #FFFFFF;
+  --ink: #1B1B2E;
+  --ink2: #3D3D5C;
+  --muted: #7B7B9A;
+  --border: #E4E3F0;
+
+  /* Palette */
+  --teal:  #0D7377; --teal-l: #D4F1F4; --teal-t: #063537;
+  --coral: #E05263; --coral-l: #FDEEF0; --coral-t: #6B0F1A;
+  --amber: #D4810A; --amber-l: #FEF3DC; --amber-t: #6B3E00;
+  --sage:  #3A7D44; --sage-l:  #DDF0E1; --sage-t:  #1A3D20;
+  --plum:  #6B3FA0; --plum-l:  #EFE6FA; --plum-t:  #310F6B;
+  --sky:   #1A6BB5; --sky-l:   #DCF0FF; --sky-t:   #0A2E50;
+  --rose:  #C0392B; --rose-l:  #FAE5E3; --rose-t:  #5C0F08;
+
+  --sh:  0 2px 12px rgba(27,27,46,.07);
+  --sh2: 0 6px 28px rgba(27,27,46,.12);
+  --sh3: 0 16px 56px rgba(27,27,46,.18);
+
+  --r:  16px;
+  --rs: 10px;
+  --rl: 24px;
+
+  --f:  'Plus Jakarta Sans', sans-serif;
+  --fd: 'Fraunces', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button { font-family: var(--f); -webkit-appearance: none; appearance: none; }
+body {
+  font-family: var(--f);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: linear-gradient(135deg, #0D7377 0%, #1A6BB5 60%, #6B3FA0 100%);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: var(--sh3);
+}
+.tb-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 20px 0;
+}
+.tb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tb-title {
+  font-family: var(--fd);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.25;
+}
+.tb-title span { color: #A8ECC8; font-style: italic; }
+.tb-badge {
+  background: rgba(255,255,255,.18);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: .68rem;
+  font-weight: 700;
+  color: #fff;
+}
+.tb-score-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tb-score {
+  background: rgba(255,255,255,.15);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: .72rem;
+  font-weight: 700;
+  color: #fff;
+}
+.tb-score b { color: #FFE082; font-size: .9rem; }
+
+/* tab nav */
+.tab-nav { overflow-x: auto; scrollbar-width: none; }
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-row { display: flex; gap: 2px; padding-top: 2px; }
+.ntab {
+  background: rgba(255,255,255,.10);
+  border: none;
+  color: rgba(255,255,255,.75);
+  padding: 8px 14px;
+  cursor: pointer;
+  font-size: .67rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 9px 9px 0 0;
+  font-family: var(--f);
+  transition: all .2s;
+  letter-spacing: .01em;
+}
+.ntab:hover { background: rgba(255,255,255,.22); color: #fff; }
+.ntab.on { background: var(--bg); color: var(--ink); font-weight: 800; }
+
+/* ── PAGE / PANELS ── */
+.page { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
+.panel { display: none; animation: fadeUp .3s ease; }
+.panel.on { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── HERO ── */
+.hero {
+  border-radius: var(--rl);
+  padding: 36px 32px;
+  color: #fff;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-main { background: linear-gradient(135deg, #0D7377, #1A6BB5 55%, #6B3FA0); }
+.hero-label {
+  font-size: .67rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  opacity: .78;
+  margin-bottom: 6px;
+}
+.hero-h {
+  font-family: var(--fd);
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1.18;
+  margin-bottom: 10px;
+}
+.hero-h em { font-style: italic; color: #A8ECC8; }
+.hero-p { font-size: .88rem; opacity: .9; max-width: 540px; line-height: 1.65; }
+.hero-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+/* ── SECTION HEADS ── */
+.eyebrow {
+  font-size: .67rem; font-weight: 800;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 3px;
+}
+h2.sh {
+  font-family: var(--fd);
+  font-size: 1.35rem;
+  color: var(--ink);
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+p.sp { font-size: .84rem; color: var(--ink2); margin-bottom: 16px; line-height: 1.65; }
+.divider {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--teal-l), var(--plum-l), var(--coral-l));
+  margin: 22px 0;
+}
+
+/* ── DIRECTION BOX ── */
+.dir {
+  background: var(--teal-l);
+  border-left: 5px solid var(--teal);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+.dir h3 { color: var(--teal-t); font-size: .87rem; font-weight: 800; margin-bottom: 6px; }
+.dir ul { list-style: none; padding: 0; }
+.dir li {
+  font-size: .8rem; color: var(--teal-t);
+  padding: 2px 0 2px 16px; position: relative;
+}
+.dir li::before { content: "▸"; position: absolute; left: 0; color: var(--teal); font-size: .7rem; top: 5px; }
+
+/* ── CONCEPT CARD ── */
+.concept {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 20px 22px;
+  margin-bottom: 12px;
+}
+.concept.c-teal  { border-left: 5px solid var(--teal); }
+.concept.c-coral { border-left: 5px solid var(--coral); }
+.concept.c-amber { border-left: 5px solid var(--amber); }
+.concept.c-sage  { border-left: 5px solid var(--sage); }
+.concept.c-plum  { border-left: 5px solid var(--plum); }
+.concept.c-sky   { border-left: 5px solid var(--sky); }
+.concept.c-rose  { border-left: 5px solid var(--rose); }
+.clbl { font-size: .61rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; display: block; margin-bottom: 5px; }
+.concept.c-teal  .clbl { color: var(--teal-t); }
+.concept.c-coral .clbl { color: var(--coral-t); }
+.concept.c-amber .clbl { color: var(--amber-t); }
+.concept.c-sage  .clbl { color: var(--sage-t); }
+.concept.c-plum  .clbl { color: var(--plum-t); }
+.concept.c-sky   .clbl { color: var(--sky-t); }
+.concept.c-rose  .clbl { color: var(--rose-t); }
+.concept h3 { font-size: .95rem; font-weight: 800; color: var(--ink); margin-bottom: 7px; }
+.concept p, .concept li { font-size: .82rem; line-height: 1.7; color: var(--ink2); }
+.concept ul { padding-left: 15px; margin-top: 5px; }
+.concept li { margin-bottom: 3px; }
+.concept strong { color: var(--ink); }
+
+/* ── CHECK-IN WRAPPER ── */
+.ci-wrap {
+  background: linear-gradient(135deg, #EFE6FA, #DCF0FF);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  margin: 10px 0 20px;
+}
+.ci-lbl {
+  font-size: .62rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--plum-t);
+  display: flex; align-items: center; gap: 5px; margin-bottom: 10px;
+}
+.ci-lbl::before { content: '★'; color: var(--plum); font-size: .85rem; }
+
+/* ── QUIZ BLOCK ── */
+.qblock {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+}
+.qblock.inline { background: transparent; box-shadow: none; padding: 0; margin-bottom: 0; }
+.qmeta {
+  font-size: .61rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--plum);
+  margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+}
+.qpts {
+  background: var(--plum-l); color: var(--plum-t);
+  border-radius: 10px; padding: 1px 8px; font-size: .64rem; font-weight: 800;
+}
+.qtxt {
+  font-size: .9rem; font-weight: 700; color: var(--ink);
+  line-height: 1.5; margin-bottom: 12px;
+}
+.qopts { display: flex; flex-direction: column; gap: 7px; }
+.opt {
+  background: #F8F7FD;
+  border: 2px solid var(--border);
+  border-radius: var(--rs);
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: .82rem;
+  font-family: var(--f);
+  text-align: left;
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 600;
+  transition: background .15s, border-color .15s, color .15s;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-font-smoothing: antialiased;
+}
+.opt:hover:not([disabled]):not(.ans-ok):not(.ans-no) {
+  background: var(--teal-l);
+  border-color: var(--teal);
+  color: var(--teal-t);
+}
+.ans-ok {
+  background: var(--sage-l) !important;
+  border-color: var(--sage) !important;
+  color: var(--sage-t) !important;
+  font-weight: 800 !important;
+  cursor: default !important;
+}
+.ans-no {
+  background: var(--rose-l) !important;
+  border-color: var(--rose) !important;
+  color: var(--rose-t) !important;
+  cursor: default !important;
+}
+.opt[disabled]:not(.ans-ok):not(.ans-no) {
+  background: #F2F1F8;
+  color: var(--muted);
+  border-color: var(--border);
+  cursor: default;
+}
+
+/* ── RATIONALE ── */
+.rat { display: none; margin-top: 12px; border-radius: var(--rs); overflow: hidden; }
+.rat.show { display: block; animation: fadeUp .3s; }
+.rat-h {
+  padding: 9px 14px;
+  font-size: .69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rh-ok { background: #2D6A4F; }
+.rh-no { background: #9B2226; }
+.rat-b {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: none;
+  padding: 12px 14px;
+  font-size: .8rem;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+.rat-clue {
+  background: var(--teal-l);
+  border: 1px solid var(--teal);
+  border-radius: var(--rs);
+  padding: 6px 10px;
+  margin-top: 7px;
+  font-size: .75rem;
+  color: var(--teal-t);
+  font-weight: 700;
+}
+.rat-trap {
+  background: var(--amber-l);
+  border: 1px solid var(--amber);
+  border-radius: var(--rs);
+  padding: 6px 10px;
+  margin-top: 7px;
+  font-size: .75rem;
+  color: var(--amber-t);
+  font-weight: 700;
+}
+
+/* ── TRUE/FALSE ── */
+.tf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px,1fr)); gap: 10px; margin: 8px 0; }
+.tf-card {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+}
+.tf-stmt { font-size: .83rem; font-weight: 700; color: var(--ink); margin-bottom: 9px; line-height: 1.45; }
+.tf-row { display: flex; gap: 7px; }
+.tf-btn {
+  flex: 1; padding: 8px; border: 2px solid var(--border);
+  border-radius: var(--rs); cursor: pointer;
+  font-size: .79rem; font-weight: 800; font-family: var(--f);
+  background: var(--card); color: var(--ink2); transition: all .18s;
+}
+.tf-btn:hover:not([disabled]) { border-color: var(--teal); color: var(--teal-t); }
+.tf-ok { background: var(--sage-l) !important; border-color: var(--sage) !important; color: var(--sage-t) !important; }
+.tf-no { background: var(--rose-l) !important; border-color: var(--rose) !important; color: var(--rose-t) !important; }
+.tf-btn[disabled] { cursor: default; }
+.tf-exp {
+  font-size: .77rem; color: var(--ink2); margin-top: 7px;
+  padding: 7px 10px; background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--rs);
+  display: none; line-height: 1.5;
+}
+.tf-exp.show { display: block; }
+
+/* ── SCENARIO BOX ── */
+.scenario {
+  background: linear-gradient(135deg, #FFF8E1, #FEF3DC);
+  border: 2px solid #D4810A;
+  border-radius: var(--r);
+  padding: 14px 18px;
+  margin: 12px 0;
+}
+.sc-lbl { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--amber-t); margin-bottom: 4px; }
+.sc-text { font-size: .85rem; color: #3D2600; line-height: 1.6; }
+
+/* ── SORT / CLASSIFY ── */
+.classify-item {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 15px 18px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+}
+.classify-stmt { font-size: .85rem; font-weight: 700; color: var(--ink); margin-bottom: 10px; font-style: italic; }
+.classify-opts { display: flex; flex-wrap: wrap; gap: 7px; }
+.ctag {
+  padding: 6px 14px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  font-size: .74rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--f);
+  background: var(--card);
+  color: var(--ink2);
+  transition: all .18s;
+}
+.ctag:hover:not([disabled]) { transform: translateY(-1px); box-shadow: var(--sh); }
+.ctag.cat-eli   { border-color: var(--teal);  background: var(--teal-l);  color: var(--teal-t); }
+.ctag.cat-ben   { border-color: var(--sky);   background: var(--sky-l);   color: var(--sky-t); }
+.ctag.cat-auth  { border-color: var(--amber); background: var(--amber-l); color: var(--amber-t); }
+.ctag.cat-cob   { border-color: var(--plum);  background: var(--plum-l);  color: var(--plum-t); }
+.ctag.cat-pat   { border-color: var(--coral); background: var(--coral-l); color: var(--coral-t); }
+.ctag.cat-ok    { border-color: var(--sage);  background: var(--sage-l);  color: var(--sage-t); cursor: default; }
+.ctag.cat-wrong { border-color: var(--rose);  background: var(--rose-l);  color: var(--rose-t); cursor: default; }
+.ctag[disabled] { cursor: default; opacity: .65; }
+.classify-feed { display: none; margin-top: 9px; font-size: .8rem; line-height: 1.55; padding: 8px 11px; border-radius: var(--rs); }
+.classify-feed.show { display: block; }
+.feed-ok { background: var(--sage-l); color: var(--sage-t); border: 1px solid var(--sage); }
+.feed-no { background: var(--rose-l); color: var(--rose-t); border: 1px solid var(--rose); }
+
+/* ── DENIAL CHAIN ── */
+.chain-step {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+  border-left: 5px solid var(--border);
+  transition: border-color .3s;
+}
+.chain-step.step-active { border-left-color: var(--teal); }
+.chain-step.step-done   { border-left-color: var(--sage); }
+.chain-step.step-miss   { border-left-color: var(--rose); }
+.step-num { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 4px; }
+.step-title { font-size: .9rem; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.step-desc { font-size: .8rem; color: var(--ink2); }
+.step-q { margin-top: 10px; }
+
+/* ── BUTTONS ── */
+.btn {
+  border: none; border-radius: var(--rs); padding: 10px 22px;
+  font-size: .82rem; font-weight: 800; cursor: pointer;
+  font-family: var(--f); transition: all .2s; letter-spacing: .02em;
+  -webkit-appearance: none; appearance: none;
+}
+.btn-teal  { background: var(--teal);  color: #fff; border: 2px solid var(--teal-t); }
+.btn-teal:hover  { background: var(--teal-t); transform: translateY(-1px); }
+.btn-plum  { background: var(--plum);  color: #fff; border: 2px solid var(--plum-t); }
+.btn-plum:hover  { background: var(--plum-t); }
+.btn-coral { background: var(--coral); color: #fff; border: 2px solid var(--coral-t); }
+.btn-coral:hover { background: var(--coral-t); }
+.btn-sage  { background: var(--sage);  color: #fff; border: 2px solid var(--sage-t); }
+.btn-ghost { background: var(--card);  color: var(--ink2); border: 2px solid var(--border); }
+.btn-ghost:hover { border-color: var(--teal); color: var(--teal-t); }
+.btn-lg { padding: 13px 30px; font-size: .9rem; }
+.btn-sm { padding: 6px 14px; font-size: .73rem; }
+
+/* ── TABLE ── */
+.tbl { width: 100%; border-collapse: collapse; font-size: .8rem; border-radius: var(--r); overflow: hidden; box-shadow: var(--sh); }
+.tbl th { background: var(--teal); color: #fff; padding: 9px 13px; text-align: left; font-weight: 800; }
+.tbl td { padding: 8px 13px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--ink2); }
+.tbl tr:nth-child(even) td { background: #F9F8FE; }
+.tbl tr:hover td { background: var(--teal-l); }
+.tbl-good { color: var(--sage); font-weight: 700; }
+.tbl-warn { color: var(--amber); font-weight: 700; }
+.tbl-bad  { color: var(--rose); font-weight: 700; }
+
+/* ── PROGRESS ── */
+.prog-bar-wrap { background: var(--border); border-radius: 20px; height: 8px; overflow: hidden; margin: 6px 0; }
+.prog-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--teal), var(--plum)); transition: width .5s ease; }
+
+/* ── ACCORDION ── */
+.acc { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 9px; }
+.acc-hdr {
+  background: var(--card); padding: 13px 17px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  font-weight: 800; font-size: .84rem; border: none; width: 100%;
+  text-align: left; font-family: var(--f); color: var(--ink); transition: background .2s;
+}
+.acc-hdr:hover { background: var(--bg); }
+.acc-hdr.open  { background: var(--teal-l); color: var(--teal-t); }
+.acc-arr { transition: transform .3s; font-size: .74rem; }
+.acc-hdr.open .acc-arr { transform: rotate(180deg); }
+.acc-body { display: none; padding: 14px 17px; background: var(--card); border-top: 1px solid var(--border); font-size: .82rem; line-height: 1.7; color: var(--ink2); }
+.acc-body.open { display: block; }
+
+/* ── HOVER GLOSS ── */
+.gl {
+  border-bottom: 2px dotted var(--teal);
+  color: var(--teal-t);
+  font-weight: 700;
+  cursor: help;
+  position: relative;
+}
+.gl:hover::after {
+  content: attr(data-def);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: #fff;
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-size: .72rem;
+  white-space: normal;
+  min-width: 180px;
+  max-width: 260px;
+  z-index: 50;
+  font-weight: 600;
+  line-height: 1.5;
+  box-shadow: var(--sh3);
+  pointer-events: none;
+  font-style: normal;
+  border-bottom: none;
+}
+
+/* ── CONCEPT CARD GRID ── */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px,1fr)); gap: 11px; margin: 12px 0; }
+.ccard {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 17px;
+  cursor: pointer;
+  transition: all .22s;
+  border-top: 4px solid transparent;
+}
+.ccard:hover { transform: translateY(-3px); box-shadow: var(--sh2); }
+.ccard.cc-teal  { border-top-color: var(--teal); }
+.ccard.cc-coral { border-top-color: var(--coral); }
+.ccard.cc-amber { border-top-color: var(--amber); }
+.ccard.cc-plum  { border-top-color: var(--plum); }
+.ccard.cc-sky   { border-top-color: var(--sky); }
+.ccard.cc-sage  { border-top-color: var(--sage); }
+.ccard-icon { font-size: 1.8rem; margin-bottom: 6px; }
+.ccard h3 { font-size: .87rem; font-weight: 800; color: var(--ink); margin-bottom: 5px; }
+.ccard p { font-size: .76rem; color: var(--ink2); line-height: 1.5; }
+.ccard-body { display: none; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border); font-size: .77rem; color: var(--ink2); line-height: 1.55; }
+.ccard.expanded .ccard-body { display: block; }
+
+/* ── NOTIF TOAST ── */
+#notif {
+  position: fixed; top: 80px; right: 18px;
+  background: var(--sage); color: #fff;
+  border-radius: var(--rs); padding: 10px 16px;
+  font-size: .8rem; font-weight: 800;
+  box-shadow: var(--sh3); z-index: 9999;
+  border: 2px solid var(--sage-t);
+  transform: translateX(160%); transition: transform .28s;
+  pointer-events: none;
+}
+#notif.show { transform: translateX(0); }
+#notif.bad  { background: var(--rose); border-color: var(--rose-t); }
+
+/* ── STUDENT ENTRY ── */
+.entry-card {
+  background: var(--card);
+  border-radius: var(--rl);
+  box-shadow: var(--sh2);
+  padding: 30px 32px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.entry-card h3 { font-family: var(--fd); font-size: 1.25rem; margin-bottom: 16px; }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: .78rem; font-weight: 700; color: var(--ink2); margin-bottom: 5px; }
+.form-input {
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: var(--rs);
+  padding: 10px 14px;
+  font-size: .85rem;
+  font-family: var(--f);
+  color: var(--ink);
+  background: var(--bg);
+  transition: border-color .2s;
+}
+.form-input:focus { outline: none; border-color: var(--teal); }
+.entry-hint { font-size: .76rem; color: var(--muted); margin-top: 6px; }
+
+/* ── WHO PAYS FIRST GAME ── */
+.wpf-case {
+  background: var(--card);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+}
+.wpf-scenario { font-size: .85rem; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.wpf-detail { font-size: .79rem; color: var(--ink2); margin-bottom: 12px; line-height: 1.55; }
+.wpf-choices { display: flex; flex-wrap: wrap; gap: 7px; }
+.wpf-choice {
+  padding: 7px 16px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--f);
+  background: var(--card);
+  color: var(--ink2);
+  transition: all .18s;
+}
+.wpf-choice:hover:not([disabled]) { border-color: var(--teal); color: var(--teal-t); transform: translateY(-1px); }
+.wpf-choice.wpf-ok { background: var(--sage-l); border-color: var(--sage); color: var(--sage-t); cursor: default; }
+.wpf-choice.wpf-no { background: var(--rose-l); border-color: var(--rose); color: var(--rose-t); cursor: default; }
+.wpf-choice[disabled] { cursor: default; }
+.wpf-feed { display: none; margin-top: 10px; font-size: .8rem; padding: 8px 11px; border-radius: var(--rs); line-height: 1.55; }
+.wpf-feed.show { display: block; }
+
+/* ── SCOREBOARD ── */
+.scoreboard {
+  background: linear-gradient(135deg, #0D7377, #1A6BB5 55%, #6B3FA0);
+  border-radius: var(--rl);
+  padding: 36px 32px;
+  color: #fff;
+  text-align: center;
+}
+.score-big { font-family: var(--fd); font-size: 4rem; font-weight: 900; line-height: 1; margin: 14px 0; }
+.score-grade { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
+.score-name { font-size: 1rem; opacity: .88; }
+.score-email { font-size: .82rem; opacity: .72; margin-bottom: 18px; }
+.score-detail { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 18px 0; }
+.sd-item {
+  background: rgba(255,255,255,.15);
+  border-radius: var(--rs);
+  padding: 10px 18px;
+  text-align: center;
+}
+.sd-val { font-family: var(--fd); font-size: 1.6rem; font-weight: 900; }
+.sd-lbl { font-size: .67rem; opacity: .8; text-transform: uppercase; letter-spacing: .08em; }
+.credit-box {
+  background: rgba(255,255,255,.12);
+  border-radius: var(--rs);
+  padding: 10px 16px;
+  margin-top: 18px;
+  font-size: .79rem;
+  opacity: .88;
+}
+
+/* ── PROGRESS BAR SECTIONS ── */
+.section-prog { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.sp-row { display: flex; align-items: center; gap: 10px; }
+.sp-lbl { font-size: .73rem; font-weight: 700; color: var(--ink2); min-width: 160px; }
+.sp-bar { flex: 1; height: 7px; background: var(--border); border-radius: 20px; overflow: hidden; }
+.sp-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--teal), var(--plum)); transition: width .6s ease; }
+.sp-pct { font-size: .72rem; font-weight: 700; color: var(--muted); min-width: 38px; text-align: right; }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 620px) {
+  .hero-h { font-size: 1.25rem; }
+  .card-grid { grid-template-columns: 1fr 1fr; }
+  .tf-grid { grid-template-columns: 1fr; }
+  .wpf-choices { flex-direction: column; }
+  .ch-opts { grid-template-columns: 1fr; }
+}
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--ink);
+  color: rgba(255,255,255,.6);
+  text-align: center;
+  padding: 16px;
+  font-size: .72rem;
+  margin-top: 40px;
+}
+.footer b { color: #A8ECC8; }
+.footer a { color: #A8ECC8; }
+</style>
+</head>
+<body>
+<div id="notif"></div>
+
+<!-- ═══ TOPBAR ═══ -->
+<div class="topbar">
+  <div class="tb-inner">
+    <div class="tb-top">
+      <div>
+        <div class="tb-title">CBCS COB &amp; Patient Responsibility<br><span>Mastery Lab — Part 1</span></div>
+      </div>
+      <div class="tb-score-wrap">
+        <span class="tb-badge">PART 1 OF 2</span>
+        <div class="tb-score">⭐ <b id="gScore">0</b> pts</div>
+        <div class="tb-score">✅ <b id="gCorrect">0</b></div>
+        <div class="tb-score" id="gAcc-wrap">🎯 <b id="gAcc">—</b></div>
+      </div>
+    </div>
+    <div class="tab-nav">
+      <div class="tab-row">
+        <button type="button" class="ntab on"  onclick="goTab(0)">🏠 Welcome</button>
+        <button type="button" class="ntab"      onclick="goTab(1)">📝 Your Info</button>
+        <button type="button" class="ntab"      onclick="goTab(2)">📚 Unit 4 Overview</button>
+        <button type="button" class="ntab"      onclick="goTab(3)">🔢 Primary / Secondary</button>
+        <button type="button" class="ntab"      onclick="goTab(4)">🎂 Dependent &amp; Birthday</button>
+        <button type="button" class="ntab"      onclick="goTab(5)">🏷️ Classify It</button>
+        <button type="button" class="ntab"      onclick="goTab(6)">🔗 Denial Chain</button>
+        <button type="button" class="ntab"      onclick="goTab(7)">🏆 Scoreboard</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TAB 0: WELCOME ═══════════════════════ -->
+<div id="tab0" class="panel on"><div class="page">
+
+  <div class="hero hero-main">
+    <div class="hero-label">NHA CBCS Exam Prep · Units 4 &amp; 5</div>
+    <div class="hero-h">COB &amp; Patient Responsibility<br><em>Interactive Mastery Lab</em></div>
+    <p class="hero-p">Teach → Test → Understand. Every concept gets an immediate check-in question. No long reading — mostly doing.</p>
+    <div class="hero-btns">
+      <button type="button" class="btn btn-teal btn-lg" onclick="goTab(1)">Get Started →</button>
+      <button type="button" class="btn btn-ghost btn-lg" onclick="acc('how-acc')">How This Works</button>
+    </div>
+  </div>
+
+  <div class="acc">
+    <button type="button" class="acc-hdr" onclick="acc('how-acc')">📖 How to Use This Lab <span class="acc-arr">▼</span></button>
+    <div class="acc-body" id="how-acc">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:4px;">
+        <div style="background:var(--teal-l);border-radius:var(--rs);padding:11px 13px;"><b style="color:var(--teal-t);font-size:.72rem;display:block;margin-bottom:3px;">📚 Brief Teaching</b><span style="font-size:.77rem;color:var(--teal-t);">Short concept cards — not walls of text.</span></div>
+        <div style="background:var(--plum-l);border-radius:var(--rs);padding:11px 13px;"><b style="color:var(--plum-t);font-size:.72rem;display:block;margin-bottom:3px;">★ Immediate Test</b><span style="font-size:.77rem;color:var(--plum-t);">Every concept → instant question. No waiting.</span></div>
+        <div style="background:var(--sage-l);border-radius:var(--rs);padding:11px 13px;"><b style="color:var(--sage-t);font-size:.72rem;display:block;margin-bottom:3px;">✅ Full Rationale</b><span style="font-size:.77rem;color:var(--sage-t);">Every answer explains the logic. See why.</span></div>
+        <div style="background:var(--amber-l);border-radius:var(--rs);padding:11px 13px;"><b style="color:var(--amber-t);font-size:.72rem;display:block;margin-bottom:3px;">⭐ Score &amp; Points</b><span style="font-size:.77rem;color:var(--amber-t);">+10 per correct. Track at top. Share the final screen.</span></div>
+      </div>
+      <div style="margin-top:12px;font-size:.82rem;color:var(--ink2);">
+        <strong>This is Part 1 of 2.</strong> Complete all tabs in order, then view your Scoreboard and send your score to your instructor using the email button.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="eyebrow">Part 1 Content Map</div>
+  <h2 class="sh">What You'll Cover in Part 1</h2>
+  <p class="sp">Work through the tabs in order. Each section earns points toward your final score.</p>
+
+  <div class="card-grid">
+    <div class="ccard cc-teal" onclick="goTab(2)"><div class="ccard-icon">📚</div><h3>Unit 4 Overview</h3><p>COB concepts, payer order, crossover logic</p></div>
+    <div class="ccard cc-plum" onclick="goTab(3)"><div class="ccard-icon">🔢</div><h3>Primary / Secondary</h3><p>Identify payer order in complex cases</p></div>
+    <div class="ccard cc-coral" onclick="goTab(4)"><div class="ccard-icon">🎂</div><h3>Birthday Rule</h3><p>Dependent coverage and payer priority</p></div>
+    <div class="ccard cc-amber" onclick="goTab(5)"><div class="ccard-icon">🏷️</div><h3>Classify It</h3><p>Eligibility, benefits, auth, COB, patient $</p></div>
+    <div class="ccard cc-sky" onclick="goTab(6)"><div class="ccard-icon">🔗</div><h3>Denial Chain</h3><p>Trace what went wrong — front desk to denial</p></div>
+    <div class="ccard cc-sage" onclick="goTab(7)"><div class="ccard-icon">🏆</div><h3>Scoreboard</h3><p>Your name, score, and completion screen</p></div>
+  </div>
+
+  <div style="text-align:center;margin-top:18px;">
+    <button type="button" class="btn btn-teal btn-lg" onclick="goTab(1)">Start → Enter Your Info</button>
+  </div>
+
+</div></div>
+
+<!-- ═══════════════════════ TAB 1: STUDENT INFO ═══════════════════════ -->
+<div id="tab1" class="panel"><div class="page">
+  <div class="eyebrow">Step 1</div>
+  <h2 class="sh">📝 Enter Your Information</h2>
+  <p class="sp">Your name and email will appear on your final score screen so you can share it with your instructor.</p>
+
+  <div class="entry-card">
+    <h3 style="font-family:var(--fd)">👋 Let's Get Started</h3>
+    <div class="form-group">
+      <label for="student-name">Full Name</label>
+      <input type="text" id="student-name" class="form-input" placeholder="Your full name" oninput="updateStudentInfo()">
+    </div>
+    <div class="form-group">
+      <label for="student-email">Email Address</label>
+      <input type="email" id="student-email" class="form-input" placeholder="your@email.com" oninput="updateStudentInfo()">
+    </div>
+    <div class="entry-hint" id="entry-status">Enter your name and email to continue.</div>
+    <div style="margin-top:18px;">
+      <button type="button" class="btn btn-teal btn-lg" onclick="saveStudentInfo()" id="entry-btn">Save &amp; Begin Lab →</button>
+    </div>
+  </div>
+
+  <div style="margin-top:22px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;border:1px solid var(--border);">
+    <div style="font-size:.79rem;font-weight:800;color:var(--ink2);margin-bottom:8px;">📌 Before You Begin — Read This</div>
+    <ul style="font-size:.8rem;color:var(--ink2);line-height:1.7;padding-left:16px;">
+      <li>Work through every tab <strong>in order</strong></li>
+      <li>Answer every question — do not skip</li>
+      <li>Points are awarded for correct answers only</li>
+      <li>Read every rationale even when you get it right</li>
+      <li>At the end, screenshot the Scoreboard tab and send it to your instructor</li>
+    </ul>
+  </div>
+
+</div></div>
+
+<!-- ═══════════════════════ TAB 2: UNIT 4 OVERVIEW ═══════════════════════ -->
+<div id="tab2" class="panel"><div class="page">
+  <div class="eyebrow">Unit 4 · COB &amp; Payer Order</div>
+  <h2 class="sh">📚 Coordination of Benefits — The Basics</h2>
+  <p class="sp">Tap each card to expand it. Read, then answer the check-in question immediately after.</p>
+
+  <div class="dir">
+    <h3>📌 Key Mindset Shift</h3>
+    <ul>
+      <li>Insurance is not just "does the patient have it?"</li>
+      <li>The real question: <strong>which plan is billed first — and in what order?</strong></li>
+      <li>Billing the wrong plan first = denial, delays, revenue loss</li>
+      <li>Up to <strong>60 pts</strong> in this section</li>
+    </ul>
+  </div>
+
+  <!-- Concept cards — click to expand -->
+  <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
+    <div class="ccard cc-teal" onclick="this.classList.toggle('expanded')">
+      <div class="ccard-icon">🥇</div>
+      <h3>Primary Payer</h3>
+      <p>Pays first, before any other plan</p>
+      <div class="ccard-body">The primary insurance pays its full benefit first, as if no other coverage exists. A claim must be filed with primary before secondary can be billed. The primary EOB (Explanation of Benefits) is required to bill secondary.</div>
+    </div>
+    <div class="ccard cc-coral" onclick="this.classList.toggle('expanded')">
+      <div class="ccard-icon">🥈</div>
+      <h3>Secondary Payer</h3>
+      <p>Pays after primary; needs primary EOB</p>
+      <div class="ccard-body">Secondary insurance pays after primary. The office must receive the primary EOB before filing with secondary. Secondary may cover patient cost-sharing left by primary — or may deny if the primary already covered fully.</div>
+    </div>
+    <div class="ccard cc-amber" onclick="this.classList.toggle('expanded')">
+      <div class="ccard-icon">🥉</div>
+      <h3>Tertiary Payer</h3>
+      <p>Third in line — rare, but real</p>
+      <div class="ccard-body">If a patient has three insurance plans, the tertiary pays last. This is uncommon but occurs in some Medicaid dual-eligible situations. Claims must be filed in order: primary → secondary → tertiary.</div>
+    </div>
+    <div class="ccard cc-plum" onclick="this.classList.toggle('expanded')">
+      <div class="ccard-icon">⚖️</div>
+      <h3>COB</h3>
+      <p>Coordination of Benefits rules</p>
+      <div class="ccard-body">COB rules determine which plan pays first when a patient has multiple coverages. The goal: total payment cannot exceed 100% of the charge. COB prevents double-payment and establishes the correct billing sequence.</div>
+    </div>
+    <div class="ccard cc-sky" onclick="this.classList.toggle('expanded')">
+      <div class="ccard-icon">🔀</div>
+      <h3>Crossover Claims</h3>
+      <p>Medicare to Medicaid crossover</p>
+      <div class="ccard-body">When a patient has both Medicare and Medicaid (dual-eligible), Medicare is always primary. Medicaid is always the payer of LAST resort. Some states have automatic crossover — Medicare sends the claim directly to Medicaid after processing. Always verify which state's process applies.</div>
+    </div>
+    <div class="ccard cc-sage" onclick="this.classList.toggle('expanded')">
+      <div class="ccard-icon">📋</div>
+      <h3>What Can Go Wrong</h3>
+      <p>Common COB billing errors</p>
+      <div class="ccard-body">1) Billing secondary before receiving primary EOB. 2) Billing out of COB order. 3) Missing secondary plan entirely. 4) Assuming Medicare is always primary (it is not always primary — e.g., large employer situations). 5) Forgetting Medicaid is always last.</div>
+    </div>
+  </div>
+
+  <!-- Quick compare table -->
+  <div style="overflow-x:auto;margin:16px 0;">
+    <table class="tbl">
+      <thead>
+        <tr><th>Payer Position</th><th>When It Applies</th><th>What It Needs</th><th>Common Example</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Primary</strong></td><td>Always billed first</td><td>Nothing extra — just submit</td><td>Employee's own employer plan</td></tr>
+        <tr><td><strong>Secondary</strong></td><td>After primary pays</td><td>Primary EOB required</td><td>Spouse's employer plan as secondary</td></tr>
+        <tr><td><strong>Tertiary</strong></td><td>After primary and secondary</td><td>Both EOBs required</td><td>Medicaid as last resort</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CHECK-IN Q1 -->
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — COB Basics</div>
+    <div id="u4q1" class="qblock inline">
+      <div class="qmeta">Q1 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">A patient has two insurance plans. The office submits the claim to Plan B (secondary) first. Plan B denies the claim. Why is this the most likely reason for the denial?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('u4q1',0,0,'✅ CORRECT! Secondary insurance requires the primary EOB before it can process a claim. Filing out of order — secondary before primary — will result in denial because the secondary has no way to know what the primary paid or allowed.','COB rule: always primary first, then secondary with the primary EOB attached.')">A. Secondary insurance requires the primary EOB before it can process — it was billed out of COB order</button>
+        <button type="button" class="opt" onclick="ansQ('u4q1',1,0,'The patient having two plans is not itself a reason for denial. The problem is the billing ORDER — secondary was billed before primary.','')">B. The patient is not allowed to have two insurance plans</button>
+        <button type="button" class="opt" onclick="ansQ('u4q1',2,0,'While coding errors cause denials, the scenario specifically describes a COB order problem — secondary billed before primary. That is the cause here.','')">C. The diagnosis code was incorrect on the claim</button>
+        <button type="button" class="opt" onclick="ansQ('u4q1',3,0,'Prior authorization is a separate issue. COB order is the identified problem in this scenario.','')">D. The service required prior authorization that was not obtained</button>
+      </div>
+      <div class="rat" id="r-u4q1"></div>
+    </div>
+  </div>
+
+  <!-- CHECK-IN Q2 -->
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Understanding COB</div>
+    <div id="u4q2" class="qblock inline">
+      <div class="qmeta">Q2 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">Under coordination of benefits rules, what is the maximum total amount that all insurance plans combined can pay for a single claim?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('u4q2',0,1,'100% of the TOTAL CHARGES would potentially be overpayment. COB limits total payment to the actual billed or allowed amount — the goal is to prevent overpayment, not guarantee the full charge is paid.','')">A. 100% of the total charges billed by the provider</button>
+        <button type="button" class="opt" onclick="ansQ('u4q2',1,1,'✅ CORRECT! COB rules prevent insurers from collectively paying MORE than the actual charges or allowed amount. The combined payments cannot exceed 100% of what was actually billed/allowed — the purpose is to prevent double-payment.','COB cap: total insurance payments cannot exceed 100% of the billed or allowed amount.')">B. No more than 100% of the actual charge — COB prevents overpayment beyond 100%</button>
+        <button type="button" class="opt" onclick="ansQ('u4q2',2,1,'Each individual plan pays a share — but COB prevents the combined total from exceeding 100%. The primary does not cap at 80% as a COB rule.','')">C. 80% maximum — the primary always pays exactly 80%</button>
+        <button type="button" class="opt" onclick="ansQ('u4q2',3,1,'There is no such "first-in" rule. COB establishes payer ORDER but does not limit total payment to 50% of charges.','')">D. 50% per plan — each plan pays half regardless of order</button>
+      </div>
+      <div class="rat" id="r-u4q2"></div>
+    </div>
+  </div>
+
+  <!-- CHECK-IN Q3 — Medicaid last -->
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Crossover Logic</div>
+    <div id="u4q3" class="qblock inline">
+      <div class="qmeta">Q3 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">A patient is dual-eligible (Medicare and Medicaid). The office bills Medicaid first. Medicaid denies the claim. What is the most accurate explanation?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('u4q3',0,2,'Medicaid does cover dual-eligible patients — that is the definition of dual-eligible. The problem is billing ORDER, not coverage.','')">A. Medicaid does not cover patients who also have Medicare</button>
+        <button type="button" class="opt" onclick="ansQ('u4q3',1,2,'This is not a coding issue. The denial is a COB order issue — Medicaid was billed before Medicare.','')">B. The diagnosis code was wrong for Medicaid</button>
+        <button type="button" class="opt" onclick="ansQ('u4q3',2,2,'✅ CORRECT! Medicaid is always the payer of LAST RESORT. For dual-eligible patients, Medicare must always be billed first. Medicaid denies because it requires all other coverage (Medicare) to be processed first. Fix: bill Medicare, get EOB, then bill Medicaid with Medicare EOB attached.','Medicaid = always last. Dual-eligible: Medicare primary, then Medicaid last.')">C. Medicaid is always the payer of last resort — Medicare must be billed first for dual-eligible patients</button>
+        <button type="button" class="opt" onclick="ansQ('u4q3',3,2,'Prior auth is a separate concept. Medicaid denied due to COB order — not authorization.','')">D. The patient needed prior authorization from Medicaid before the service</button>
+      </div>
+      <div class="rat" id="r-u4q3"></div>
+    </div>
+  </div>
+
+  <!-- CHECK-IN Q4 — What is needed to bill secondary -->
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Required Documentation</div>
+    <div id="u4q4" class="qblock inline">
+      <div class="qmeta">Q4 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">Which document MUST be received before an office can submit a claim to secondary insurance?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('u4q4',0,3,'A referral is needed for specialist visits in some plan types — but it is not the document required to bill secondary insurance.','')">A. The treating physician's referral</button>
+        <button type="button" class="opt" onclick="ansQ('u4q4',1,3,'The patient's consent form relates to service authorization — not to COB billing order.','')">B. A signed patient consent form</button>
+        <button type="button" class="opt" onclick="ansQ('u4q4',2,3,'The predetermination is an estimate of benefits — not the document required to bill secondary insurance.','')">C. A predetermination of benefits from secondary insurance</button>
+        <button type="button" class="opt" onclick="ansQ('u4q4',3,3,'✅ CORRECT! The primary EOB (Explanation of Benefits) is required before billing secondary insurance. It shows what primary paid, what it applied toward deductible, and what patient responsibility remains — so secondary can calculate its portion.','Primary EOB required to bill secondary. Without it, secondary has no basis for calculating its portion.')">D. The primary insurance EOB (Explanation of Benefits)</button>
+      </div>
+      <div class="rat" id="r-u4q4"></div>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-teal" onclick="goTab(3)">Continue → Primary / Secondary Practice ▶</button>
+</div></div>
+
+<!-- ═══════════════════════ TAB 3: PRIMARY / SECONDARY ═══════════════════════ -->
+<div id="tab3" class="panel"><div class="page">
+  <div class="eyebrow">Unit 4 · Payer Order Practice</div>
+  <h2 class="sh">🔢 Who Pays First? — Complex Cases</h2>
+  <p class="sp">These are CBCS-style application questions. Think before clicking — each case has a key detail that determines payer order.</p>
+
+  <div class="dir">
+    <h3>📌 Rules to Keep in Mind</h3>
+    <ul>
+      <li>Always identify: what kind of coverage does the patient have?</li>
+      <li>Medicaid = <strong>always last</strong>, regardless of any other coverage</li>
+      <li>Medicare + active large employer plan: employer plan may be primary (MSP rules)</li>
+      <li>COBRA = usually secondary to active employer plan</li>
+      <li>Workers' comp for work-related injury = always primary</li>
+      <li>Auto insurance for auto accident injury = primary for accident-related bills</li>
+      <li>Up to <strong>70 pts</strong> in this section</li>
+    </ul>
+  </div>
+
+  <!-- Who Pays First cases -->
+  <div class="wpf-case">
+    <div class="wpf-scenario">Case 1: Active Employee + Spouse's Plan</div>
+    <div class="wpf-detail">Maria is employed full-time and has coverage through her own employer. She is also listed as a dependent on her spouse's employer plan. Which is primary for Maria?</div>
+    <div class="wpf-choices" id="wpf1">
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf1',0,0,'✅ CORRECT! Under COB rules, a person\'s own employer plan is primary for that person. The plan they earn through their own employment takes priority over coverage as a dependent on a spouse\'s plan.','Own plan = primary. Dependent plan on spouse = secondary. COB rule for working adults.')">Own employer plan (primary)</button>
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf1',1,0,'The spouse\'s plan is secondary for Maria. The plan a person holds through their own employment is primary.','')">Spouse's employer plan (primary)</button>
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf1',2,0,'Both plans cannot be billed simultaneously. COB rules establish a primary/secondary ORDER — they do not allow simultaneous full billing.','')">Both at the same time</button>
+    </div>
+    <div class="wpf-feed" id="wpf1-feed"></div>
+  </div>
+
+  <div class="wpf-case">
+    <div class="wpf-scenario">Case 2: Medicare + Large Active Employer Plan</div>
+    <div class="wpf-detail">James is 68 years old and actively working for a company with 25 employees. His employer offers group insurance. He also has Medicare Part B. Which is primary under Medicare Secondary Payer (MSP) rules?</div>
+    <div class="wpf-choices" id="wpf2">
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf2',0,1,'Medicare is NOT automatically primary when a patient is actively employed. MSP rules apply: employer groups of 20+ employees make the employer plan primary while the employee is actively working.','')">Medicare (primary)</button>
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf2',1,1,'✅ CORRECT! Under Medicare Secondary Payer (MSP) rules, when an employee is actively working and covered by a group health plan through an employer with 20+ employees, the employer plan is PRIMARY and Medicare is secondary. This company has 25 employees — MSP applies.','MSP: employer group 20+ employees + actively working = employer plan primary, Medicare secondary.')">Employer group plan (primary — MSP rule)</button>
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf2',2,1,'There is a clear primary here. MSP rules determine Medicare secondary payer status for active workers. Medicare is secondary, not co-primary.','')">Neither — Medicare and employer plan split equally</button>
+    </div>
+    <div class="wpf-feed" id="wpf2-feed"></div>
+  </div>
+
+  <div class="wpf-case">
+    <div class="wpf-scenario">Case 3: Workers' Compensation Injury</div>
+    <div class="wpf-detail">Tom injures his back lifting boxes at work. He has both employer health insurance and workers' compensation coverage. For the back injury treatment, which is primary?</div>
+    <div class="wpf-choices" id="wpf3">
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf3',0,2,'Workers\' comp is primary for work-related injuries — not the employer health plan. Billing the health plan first for a work injury is a COB error.','')">Employer health insurance (primary)</button>
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf3',1,2,'Filing through both simultaneously is incorrect. Workers\' comp is primary for the work-related injury. The health plan should not be billed until workers\' comp has adjudicated.','')">Both simultaneously</button>
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf3',2,2,'✅ CORRECT! Workers\' compensation is always primary for injuries sustained on the job. The employer\'s health plan should NOT be billed for work-related injuries until workers\' comp has fully processed the claim. Billing health insurance first for a work injury is a compliance error.','Work injury = workers\' comp is always primary. Health plan is secondary (if applicable).')">Workers' compensation (primary)</button>
+    </div>
+    <div class="wpf-feed" id="wpf3-feed"></div>
+  </div>
+
+  <div class="wpf-case">
+    <div class="wpf-scenario">Case 4: COBRA + Active Spouse Plan</div>
+    <div class="wpf-detail">Sarah recently left her job and elected COBRA to continue her former employer's coverage. Her spouse is actively employed and she is also on her spouse's employer plan. Which is primary for Sarah?</div>
+    <div class="wpf-choices" id="wpf4">
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf4',0,1,'COBRA is not primary when the patient is covered under an active group plan. COBRA becomes secondary when an active group plan exists. The spouse\'s active employer plan is primary.','')">COBRA plan (primary)</button>
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf4',1,1,'✅ CORRECT! COBRA coverage is generally secondary to any active group health plan. Since Sarah is covered under her spouse\'s active employer plan, the active employer plan is primary, and COBRA is secondary. She should verify this with both plans at intake.','COBRA = secondary when active group plan exists. Active employer plan of spouse = primary.')">Spouse's active employer plan (primary — COBRA is secondary)</button>
+      <button type="button" class="wpf-choice" onclick="wpfAns('wpf4',2,1,'The more expensive option is not a COB rule. COB rules are based on specific criteria, not premium cost.','')">Whichever plan has a lower premium (primary)</button>
+    </div>
+    <div class="wpf-feed" id="wpf4-feed"></div>
+  </div>
+
+  <!-- Application Q -->
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Payer Order Analysis</div>
+    <div id="ps1" class="qblock inline">
+      <div class="qmeta">Q5 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">A billing specialist submits a claim for a dual-eligible Medicare/Medicaid patient. Medicare pays $180. The remaining balance is $45. What should happen NEXT?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('ps1',0,1,'Billing the patient before billing Medicaid is incorrect. For dual-eligible patients, Medicaid must be billed after Medicare before the patient owes anything.','')">A. Bill the patient $45 immediately</button>
+        <button type="button" class="opt" onclick="ansQ('ps1',1,1,'✅ CORRECT! For dual-eligible patients, after Medicare processes and pays, the Medicare EOB is sent to Medicaid. Medicaid — as the payer of last resort — handles the remaining balance. The patient typically owes very little or nothing. Do NOT bill the patient before Medicaid processes.','Dual-eligible: Medicare → EOB → Medicaid. Patient billed only after Medicaid adjudicates.')">B. Submit the Medicare EOB to Medicaid and let Medicaid adjudicate the remaining $45</button>
+        <button type="button" class="opt" onclick="ansQ('ps1',2,1,'Writing off the balance before billing Medicaid is incorrect. Medicaid exists to cover this exact situation for dual-eligible patients. Always bill Medicaid before writing off.','')">C. Write off the $45 as a Medicare contractual adjustment</button>
+        <button type="button" class="opt" onclick="ansQ('ps1',3,1,'Rebilling Medicare for the remainder is not correct. Medicare has already adjudicated. The next step is to bill Medicaid as payer of last resort with the Medicare EOB.','')">D. Rebill Medicare for the remaining $45</button>
+      </div>
+      <div class="rat" id="r-ps1"></div>
+    </div>
+  </div>
+
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Error Spotting</div>
+    <div id="ps2" class="qblock inline">
+      <div class="qmeta">Q6 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">❌ A biller assumes: "Medicare is always primary for anyone over 65." What is wrong with this assumption?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('ps2',0,3,'This has it backwards. Active large employer plans are primary for working aged individuals — not secondary. The assumption in the question is the flawed one.','')">A. Nothing — Medicare is always primary for patients over 65</button>
+        <button type="button" class="opt" onclick="ansQ('ps2',1,3,'COB rules are not based on age alone. Medicare Secondary Payer rules create specific exceptions where Medicare is secondary.','')">B. COB rules say age always determines who is primary</button>
+        <button type="button" class="opt" onclick="ansQ('ps2',2,3,'Whether someone is retired matters, but the key issue is MSP rules for actively working individuals — not just retirement status.','')">C. This is only wrong if the patient is retired</button>
+        <button type="button" class="opt" onclick="ansQ('ps2',3,3,'✅ CORRECT! Medicare Secondary Payer (MSP) rules create exceptions where Medicare is NOT primary. For example: an employee aged 65+ working at a company with 20+ employees — the employer plan is primary, Medicare is secondary. The assumption ignores MSP rules entirely.','Never assume Medicare is always primary. MSP rules make employer plans primary in specific situations.')">D. MSP rules can make employer plans primary — Medicare is not automatically primary for everyone over 65</button>
+      </div>
+      <div class="rat" id="r-ps2"></div>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-teal" onclick="goTab(4)">Continue → Dependent &amp; Birthday Rule ▶</button>
+</div></div>
+
+<!-- ═══════════════════════ TAB 4: BIRTHDAY RULE ═══════════════════════ -->
+<div id="tab4" class="panel"><div class="page">
+  <div class="eyebrow">Unit 4 · Dependent Coverage</div>
+  <h2 class="sh">🎂 Dependent Rule &amp; Birthday Rule</h2>
+  <p class="sp">These rules determine payer order when a <em>child</em> is covered by both parents' insurance. These are commonly tested — and commonly confused.</p>
+
+  <div class="dir">
+    <h3>📌 The Birthday Rule — 3 Key Facts</h3>
+    <ul>
+      <li>Applies when a <strong>dependent child</strong> is covered by <strong>both parents' plans</strong></li>
+      <li>The parent whose birthday falls <strong>earliest in the calendar year</strong> has the PRIMARY plan</li>
+      <li>The rule uses the <strong>month and day only</strong> — the birth YEAR does NOT matter</li>
+      <li>Same birthday date → the plan in effect LONGER is primary</li>
+      <li>Up to <strong>70 pts</strong> in this section</li>
+    </ul>
+  </div>
+
+  <div class="concept c-plum">
+    <span class="clbl">The Birthday Rule — Worked Example</span>
+    <h3>Mom: August 3rd | Dad: March 17th → <strong>Dad's plan is PRIMARY</strong></h3>
+    <p>March (month 3) comes before August (month 8) in the calendar year. Therefore Dad's birthday is <em>earlier in the calendar year</em>, so Dad's plan is primary for the child — regardless of what year either parent was born.</p>
+    <p style="margin-top:8px;"><strong>Trap:</strong> Students often think the "older" parent = primary. That is WRONG. It is about calendar position of the birthday — not age.</p>
+  </div>
+
+  <!-- T/F Birthday rule -->
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Birthday Rule True or False?</div>
+    <div class="tf-grid">
+      <div class="tf-card">
+        <div class="tf-stmt">"Under the birthday rule, the parent who is older (born in an earlier year) has the primary plan for the child."</div>
+        <div class="tf-row">
+          <button type="button" class="tf-btn" onclick="tfAns(this,'F','FALSE! The birthday rule uses the calendar position of the BIRTHDAY — the month and day — not the birth year and not the parent\'s age. A parent born on January 5, 1985 is primary over a parent born on December 1, 1970 because January comes before December in the calendar year.','tfr-br1')">✅ True</button>
+          <button type="button" class="tf-btn" onclick="tfAns(this,'F','✅ FALSE — correct! The birthday rule uses calendar month and day position — NOT age or birth year. Earlier calendar birthday = primary.','tfr-br1')">❌ False</button>
+        </div>
+        <div class="tf-exp" id="tfr-br1"></div>
+      </div>
+      <div class="tf-card">
+        <div class="tf-stmt">"If both parents share the exact same birthday (month and day), the plan that has been in effect longer is considered primary."</div>
+        <div class="tf-row">
+          <button type="button" class="tf-btn" onclick="tfAns(this,'T','✅ TRUE — correct! When both parents have identical birthdays (same month and day), the birthday rule cannot determine which is primary. The tiebreaker is whichever plan has been in effect LONGER.','tfr-br2')">✅ True</button>
+          <button type="button" class="tf-btn" onclick="tfAns(this,'T','This is TRUE. Same birthday = use the plan that has been in effect longer as the tiebreaker rule.','tfr-br2')">❌ False</button>
+        </div>
+        <div class="tf-exp" id="tfr-br2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Birthday rule applied Qs -->
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Apply the Birthday Rule</div>
+    <div id="br1" class="qblock inline">
+      <div class="qmeta">Q7 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">A child is covered by both parents' insurance. Mom's birthday is September 14. Dad's birthday is February 22. Which plan is PRIMARY for the child?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('br1',0,0,'✅ CORRECT! Dad\'s birthday is February 22 — month 2. Mom\'s birthday is September 14 — month 9. February comes before September in the calendar year, so Dad\'s plan is primary for the child under the Birthday Rule. Year of birth is irrelevant.','Birthday rule: Dad = Feb (month 2) comes before Mom = Sep (month 9). Dad\'s plan is primary.')">A. Dad's plan — February (month 2) comes before September (month 9)</button>
+        <button type="button" class="opt" onclick="ansQ('br1',1,0,'Mothers are not automatically primary. The birthday rule uses calendar position of the birthday — regardless of gender. September is month 9; February is month 2. February comes first.','')">B. Mom's plan — mothers are always primary for children</button>
+        <button type="button" class="opt" onclick="ansQ('br1',2,0,'There is always a primary under the birthday rule when birthdays differ. The earlier calendar birthday determines it.','')">C. Neither — both plans split the cost equally</button>
+        <button type="button" class="opt" onclick="ansQ('br1',3,0,'The OLDER parent is not determined to be primary. The birthday rule uses calendar month and day position — the parent whose birthday falls earliest in the calendar year is primary. Older does not mean earlier in the calendar.','')">D. Mom's plan — she is the older parent</button>
+      </div>
+      <div class="rat" id="r-br1"></div>
+    </div>
+  </div>
+
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Tricky Birthday Rule</div>
+    <div id="br2" class="qblock inline">
+      <div class="qmeta">Q8 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">Mom's birthday: March 10, 1978. Dad's birthday: March 10, 1981. Same month and day — different years. Which plan is primary for their child?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('br2',0,2,'Mom being older (born in 1978) is not the birthday rule tiebreaker. The rule uses same month/day → plan in effect longer.','')">A. Mom's plan — she was born in the earlier year (1978)</button>
+        <button type="button" class="opt" onclick="ansQ('br2',1,2,'Dad is not automatically primary because he was born in the later year. The birthday rule tiebreaker for a same-date birthday is plan longevity — not birth year.','')">B. Dad's plan — he was born in the later year (1981)</button>
+        <button type="button" class="opt" onclick="ansQ('br2',2,2,'✅ CORRECT! When parents share the SAME birthday (same month and day), the birth year does NOT break the tie. The tiebreaker is which plan has been in effect LONGER. The practice should ask: whose plan was enrolled first / has been active longer?','Same birthday = birthday rule cannot apply. Tiebreaker: plan in effect longer = primary.')">C. The plan that has been in effect longer — same birthday uses a different tiebreaker</button>
+        <button type="button" class="opt" onclick="ansQ('br2',3,2,'When birthdays are the same, there IS a tiebreaker — it is plan longevity (which plan has been in effect longer). Neither plan is simply "co-primary."','')">D. Both plans are co-primary since birthdays are identical</button>
+      </div>
+      <div class="rat" id="r-br2"></div>
+    </div>
+  </div>
+
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Dependent Coverage Analysis</div>
+    <div id="br3" class="qblock inline">
+      <div class="qmeta">Q9 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">The office has been billing a child's claims only to Mom's plan because mom brings the child in. New information: the child is also on Dad's plan, and Dad's birthday is in January while Mom's is in July. What should the office do IMMEDIATELY?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('br3',0,3,'This is not necessarily an authorization issue. The problem is that the office has been billing the wrong primary plan — Dad\'s plan should have been primary from the start.','')">A. Obtain a prior authorization from Dad's plan before continuing</button>
+        <button type="button" class="opt" onclick="ansQ('br3',1,3,'The office cannot simply ignore the COB update. Both plans must be billed, and Dad\'s plan — as primary — may need rebilling for past claims.','')">B. Continue billing only Mom's plan — adding a new plan is too complicated</button>
+        <button type="button" class="opt" onclick="ansQ('br3',2,3,'Dropping the child from Mom\'s plan is not a billing decision — that is an enrollment decision for the family. The office must update COB and correct past billing, not terminate coverage.','')">C. Drop the child from Mom's plan since Dad's is now primary</button>
+        <button type="button" class="opt" onclick="ansQ('br3',3,3,'✅ CORRECT! Dad\'s plan should be primary (January before July). The office must update the COB in the system immediately, begin billing Dad\'s plan as primary, and consider rebilling any recent claims where Mom\'s plan was incorrectly billed as primary. Billing out of COB order creates compliance and revenue issues.','Update COB in system. Dad = primary (January &lt; July). Consider rebilling past claims in correct order.')">D. Update the COB in the system — Dad's plan (January) is primary; review past claims for rebilling</button>
+      </div>
+      <div class="rat" id="r-br3"></div>
+    </div>
+  </div>
+
+  <div class="ci-wrap">
+    <div class="ci-lbl">Check-In — Higher-Order Reasoning</div>
+    <div id="br4" class="qblock inline">
+      <div class="qmeta">Q10 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">The birthday rule applies when a dependent child is covered by BOTH parents' plans. Which situation would NOT trigger the birthday rule?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('br4',0,1,'Two parents\' employer plans is exactly the situation where the birthday rule applies to determine which plan is primary for the child.','')">A. Child covered under Mom's employer plan and Dad's employer plan</button>
+        <button type="button" class="opt" onclick="ansQ('br4',1,1,'✅ CORRECT! The birthday rule only applies when a dependent is covered under BOTH parents\' plans. If a child only has one parent\'s insurance (single-parent household with only one active plan), there is no COB situation — that plan is simply primary by default. No birthday comparison needed.','Birthday rule only applies when the child has BOTH parents\' coverage. One plan = no COB decision needed.')">B. Child covered only under Mom's employer plan — Dad has no insurance</button>
+        <button type="button" class="opt" onclick="ansQ('br4',2,1,'Even when parents are separated or divorced, if the child is covered under both parents\' plans, the birthday rule still applies (unless a court order specifies otherwise).','')">C. Child covered under both parents' plans — parents are separated</button>
+        <button type="button" class="opt" onclick="ansQ('br4',3,1,'Divorced parents with the child on both plans still triggers the birthday rule for determining payer order (unless a court order overrides it).','')">D. Child covered under both plans — parents are divorced</button>
+      </div>
+      <div class="rat" id="r-br4"></div>
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-teal" onclick="goTab(5)">Continue → Classify It Activity ▶</button>
+</div></div>
+
+<!-- ═══════════════════════ TAB 5: CLASSIFY IT ═══════════════════════ -->
+<div id="tab5" class="panel"><div class="page">
+  <div class="eyebrow">Activity Lab</div>
+  <h2 class="sh">🏷️ Classify the Problem</h2>
+  <p class="sp">Each statement represents a situation at the front desk. Classify it correctly — then read why. Every classification earns points.</p>
+
+  <div class="dir">
+    <h3>📌 Five Categories</h3>
+    <ul>
+      <li><strong>Eligibility Issue</strong> — Is the patient covered on this date?</li>
+      <li><strong>Benefits Issue</strong> — Is THIS service covered by the plan?</li>
+      <li><strong>Authorization Issue</strong> — Was prior approval required?</li>
+      <li><strong>COB Issue</strong> — Is payer order correct?</li>
+      <li><strong>Patient Responsibility Issue</strong> — What does the patient owe?</li>
+    </ul>
+  </div>
+
+  <!-- Legend -->
+  <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;">
+    <span class="ctag cat-eli">Eligibility</span>
+    <span class="ctag cat-ben">Benefits</span>
+    <span class="ctag cat-auth">Authorization</span>
+    <span class="ctag cat-cob">COB</span>
+    <span class="ctag cat-pat">Patient Responsibility</span>
+  </div>
+
+  <!-- Classify items -->
+  <div class="classify-item" id="cl1">
+    <div class="classify-stmt">"The coverage is active, but this provider is out of network for this patient's plan."</div>
+    <div class="classify-opts">
+      <button type="button" class="ctag cat-eli"  onclick="classifyAns('cl1','eli','ben','This is a BENEFITS issue. Coverage is active (eligibility is confirmed) — the issue is that this specific provider is not covered under the patient\'s plan network. That is about what services/providers are covered — a benefits issue.')">Eligibility</button>
+      <button type="button" class="ctag cat-ben"  onclick="classifyAns('cl1','ben','ben','✅ CORRECT! Benefits issue. Coverage is active — eligibility is not the problem. The issue is that this particular provider is out-of-network, which means the BENEFIT for this provider is either not covered or covered at a reduced rate under this plan.')">Benefits</button>
+      <button type="button" class="ctag cat-auth" onclick="classifyAns('cl1','auth','ben','This is a BENEFITS issue, not an authorization issue. Out-of-network status is about what the plan covers (benefits), not about whether a prior approval was obtained.')">Authorization</button>
+      <button type="button" class="ctag cat-cob"  onclick="classifyAns('cl1','cob','ben','This is a BENEFITS issue — not a COB issue. COB relates to the order of multiple insurance plans. This patient has only one active plan and the issue is provider network status.')">COB</button>
+      <button type="button" class="ctag cat-pat"  onclick="classifyAns('cl1','pat','ben','While patient responsibility may increase with out-of-network care, the ROOT classification of this scenario is a BENEFITS issue — the plan\'s coverage for this provider type.')">Patient Responsibility</button>
+    </div>
+    <div class="classify-feed" id="cl1-feed"></div>
+  </div>
+
+  <div class="classify-item" id="cl2">
+    <div class="classify-stmt">"The patient has not met their annual deductible yet."</div>
+    <div class="classify-opts">
+      <button type="button" class="ctag cat-eli"  onclick="classifyAns('cl2','eli','pat','This is a PATIENT RESPONSIBILITY issue. The patient\'s coverage is active (eligibility is fine) — but because the deductible has not been met, the patient owes the full or partial cost of today\'s service out of pocket.')">Eligibility</button>
+      <button type="button" class="ctag cat-ben"  onclick="classifyAns('cl2','ben','pat','The deductible is not about whether the service is covered — it IS covered. The issue is about the patient\'s financial responsibility portion (deductible) before insurance begins paying. That is patient responsibility.')">Benefits</button>
+      <button type="button" class="ctag cat-auth" onclick="classifyAns('cl2','auth','pat','Authorization relates to prior approval for services. An unmet deductible is a financial responsibility matter — not an authorization issue.')">Authorization</button>
+      <button type="button" class="ctag cat-cob"  onclick="classifyAns('cl2','cob','pat','COB relates to multiple insurance plans. An unmet deductible is about the patient\'s own cost-sharing — a patient responsibility issue.')">COB</button>
+      <button type="button" class="ctag cat-pat"  onclick="classifyAns('cl2','pat','pat','✅ CORRECT! Patient Responsibility issue. The service is covered (benefits are fine, eligibility is active) — but the patient must pay toward their deductible first. Until the deductible is met, the patient is responsible for paying the allowed amount.')">Patient Responsibility</button>
+    </div>
+    <div class="classify-feed" id="cl2-feed"></div>
+  </div>
+
+  <div class="classify-item" id="cl3">
+    <div class="classify-stmt">"A referral from the PCP is required but was not obtained before the specialist visit."</div>
+    <div class="classify-opts">
+      <button type="button" class="ctag cat-eli"  onclick="classifyAns('cl3','eli','auth','This is an AUTHORIZATION issue — specifically a referral issue. The patient has active coverage (eligibility is fine) and the service may be covered (benefits), but the required pre-visit process (referral/authorization) was skipped.')">Eligibility</button>
+      <button type="button" class="ctag cat-ben"  onclick="classifyAns('cl3','ben','auth','While the benefits may not cover an unauthorized specialist visit, the root cause here is the PROCESS failure — a required referral was not obtained. That is an authorization issue.')">Benefits</button>
+      <button type="button" class="ctag cat-auth" onclick="classifyAns('cl3','auth','auth','✅ CORRECT! Authorization issue. A referral is a form of authorization required by the plan (typically HMO or POS plans) before seeing a specialist. Missing it means the service was rendered without the required approval — a classic authorization failure.')">Authorization</button>
+      <button type="button" class="ctag cat-cob"  onclick="classifyAns('cl3','cob','auth','COB relates to multiple plans and payer order. A missing referral is about the authorization process — not payer order.')">COB</button>
+      <button type="button" class="ctag cat-pat"  onclick="classifyAns('cl3','pat','auth','While the patient may end up owing more money due to the missing referral, the ROOT issue is an authorization failure — the required referral process was not followed.')">Patient Responsibility</button>
+    </div>
+    <div class="classify-feed" id="cl3-feed"></div>
+  </div>
+
+  <div class="classify-item" id="cl4">
+    <div class="classify-stmt">"This plan must be billed second — another plan is primary."</div>
+    <div class="classify-opts">
+      <button type="button" class="ctag cat-eli"  onclick="classifyAns('cl4','eli','cob','This is a COB issue. The patient has multiple plans and payer ORDER must be determined. This is exactly what Coordination of Benefits rules govern.')">Eligibility</button>
+      <button type="button" class="ctag cat-ben"  onclick="classifyAns('cl4','ben','cob','Whether the service is covered is a benefits question. The issue here is WHICH plan is primary and which is secondary — a COB question, not a benefits question.')">Benefits</button>
+      <button type="button" class="ctag cat-auth" onclick="classifyAns('cl4','auth','cob','Authorization is about prior approval. Payer ORDER is about COB — which plan gets billed first and second.')">Authorization</button>
+      <button type="button" class="ctag cat-cob"  onclick="classifyAns('cl4','cob','cob','✅ CORRECT! COB issue. The statement describes a situation where the patient has multiple insurance plans and the payer order must be respected. This plan must be billed second — payer order is a classic Coordination of Benefits scenario.')">COB</button>
+      <button type="button" class="ctag cat-pat"  onclick="classifyAns('cl4','pat','cob','Patient responsibility may be affected by payer order, but the core issue described is payer ORDER — which plan is primary and which is secondary. That is a COB issue.')">Patient Responsibility</button>
+    </div>
+    <div class="classify-feed" id="cl4-feed"></div>
+  </div>
+
+  <div class="classify-item" id="cl5">
+    <div class="classify-stmt">"No prior approval is on file for this MRI."</div>
+    <div class="classify-opts">
+      <button type="button" class="ctag cat-eli"  onclick="classifyAns('cl5','eli','auth','Coverage may be active — but the issue is not whether the patient is covered. The problem is a missing prior approval for a specific service. That is an authorization issue.')">Eligibility</button>
+      <button type="button" class="ctag cat-ben"  onclick="classifyAns('cl5','ben','auth','MRI may well be a covered benefit — but a covered benefit that requires prior authorization is still an authorization failure when that approval is missing.')">Benefits</button>
+      <button type="button" class="ctag cat-auth" onclick="classifyAns('cl5','auth','auth','✅ CORRECT! Authorization issue. Many services — especially high-cost imaging like MRI — require prior authorization from the insurer before the service is rendered. No prior approval on file means the authorization process was not completed. This commonly leads to denial.')">Authorization</button>
+      <button type="button" class="ctag cat-cob"  onclick="classifyAns('cl5','cob','auth','COB is about payer order among multiple plans. A missing prior authorization is an authorization process issue — not a COB issue.')">COB</button>
+      <button type="button" class="ctag cat-pat"  onclick="classifyAns('cl5','pat','auth','While the patient may owe more if this is denied, the ROOT cause is the missing authorization. That is an authorization issue, not a patient responsibility classification.')">Patient Responsibility</button>
+    </div>
+    <div class="classify-feed" id="cl5-feed"></div>
+  </div>
+
+  <div class="classify-item" id="cl6">
+    <div class="classify-stmt">"The patient's insurance was terminated last month — she is no longer covered."</div>
+    <div class="classify-opts">
+      <button type="button" class="ctag cat-eli"  onclick="classifyAns('cl6','eli','eli','✅ CORRECT! Eligibility issue. Eligibility refers to whether the patient is actively covered under the insurance plan on the date of service. If coverage was terminated last month, the patient is not eligible — there is no active insurance to bill.')">Eligibility</button>
+      <button type="button" class="ctag cat-ben"  onclick="classifyAns('cl6','ben','eli','Benefits questions ask whether a specific service is covered. This patient has no active coverage at all — the issue is not about which services are covered but whether any coverage exists. That is eligibility.')">Benefits</button>
+      <button type="button" class="ctag cat-auth" onclick="classifyAns('cl6','auth','eli','Authorization relates to prior approval for services. The issue here is that no active insurance coverage exists — this is an eligibility failure.')">Authorization</button>
+      <button type="button" class="ctag cat-cob"  onclick="classifyAns('cl6','cob','eli','COB involves coordination among multiple active plans. If coverage was terminated, there is no active plan to coordinate — the core issue is eligibility.')">COB</button>
+      <button type="button" class="ctag cat-pat"  onclick="classifyAns('cl6','pat','eli','While the patient will likely be responsible for the bill if uninsured, the classification here is ELIGIBILITY — the coverage is not active. That distinction matters for office workflow.')">Patient Responsibility</button>
+    </div>
+    <div class="classify-feed" id="cl6-feed"></div>
+  </div>
+
+  <button type="button" class="btn btn-teal" onclick="goTab(6)">Continue → Denial Chain ▶</button>
+</div></div>
+
+<!-- ═══════════════════════ TAB 6: DENIAL CHAIN ═══════════════════════ -->
+<div id="tab6" class="panel"><div class="page">
+  <div class="eyebrow">Activity Lab</div>
+  <h2 class="sh">🔗 Front Desk to Denial Chain</h2>
+  <p class="sp">A patient came in and the claim was denied. Work backward — find what went wrong at each step.</p>
+
+  <div class="scenario">
+    <div class="sc-lbl">📋 The Case</div>
+    <div class="sc-text">
+      A patient presents for a specialist visit. The front desk copies the insurance card and collects the copay. The specialist sees the patient. A claim is submitted — and it is <strong>denied</strong>.
+      <br><br>
+      Your job: investigate what was missed at each step of the intake process.
+    </div>
+  </div>
+
+  <div class="dir">
+    <h3>📌 How This Works</h3>
+    <ul>
+      <li>Each step below represents something that should have been done at intake</li>
+      <li>For each step, answer the question about what should have happened</li>
+      <li>You will see immediately whether that step was done correctly</li>
+      <li>Up to <strong>60 pts</strong> in this section</li>
+    </ul>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="chain-step step-active">
+    <div class="step-num">Step 1 — Insurance Card</div>
+    <div class="step-title">The front desk copied the insurance card. Is that enough?</div>
+    <div class="step-desc">The office made a photocopy of the patient's insurance card and noted the plan name.</div>
+    <div class="step-q">
+      <div id="dc1" class="qblock inline" style="margin-top:10px;">
+        <div class="qmeta">Q11 <span class="qpts">+10 pts</span></div>
+        <div class="qtxt">Copying the insurance card alone — without further verification — is sufficient to guarantee the claim will be paid. True or false?</div>
+        <div class="qopts">
+          <button type="button" class="opt" onclick="ansQ('dc1',0,1,'Copying a card does not verify anything. Cards can be outdated, plans can change, patients can lose coverage and still carry old cards.','')">A. True — the card proves coverage</button>
+          <button type="button" class="opt" onclick="ansQ('dc1',1,1,'✅ CORRECT! Copying the insurance card is only the first step. An insurance card does NOT confirm active eligibility on today\'s date. The office must verify eligibility through the insurer\'s portal, phone, or clearinghouse. Cards can be expired, plans can have changed, coverage can be terminated.','Card copy ≠ verified eligibility. Always verify active coverage for the current date of service.')">B. False — the card must be verified for active eligibility on today's date</button>
+          <button type="button" class="opt" onclick="ansQ('dc1',2,1,'Cards should be verified even for established patients. Coverage changes frequently — especially Medicaid. Never assume last visit\'s info is still valid.','')">C. True — for established patients, the card on file is sufficient</button>
+        </div>
+        <div class="rat" id="r-dc1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="chain-step step-active">
+    <div class="step-num">Step 2 — Plan Type</div>
+    <div class="step-title">The plan is identified as an HMO. What is the critical next question?</div>
+    <div class="step-desc">After verifying the plan name, the front desk sees it is an HMO plan on the card.</div>
+    <div class="step-q">
+      <div id="dc2" class="qblock inline" style="margin-top:10px;">
+        <div class="qmeta">Q12 <span class="qpts">+10 pts</span></div>
+        <div class="qtxt">The patient is on an HMO plan and is coming to see a specialist. What is the most critical question the front desk MUST ask?</div>
+        <div class="qopts">
+          <button type="button" class="opt" onclick="ansQ('dc2',0,2,'While copay amount matters for collections, it is NOT the most critical question for preventing a denial. The missing referral is the top denial risk for an HMO specialist visit.','')">A. What is the patient's copay for this visit?</button>
+          <button type="button" class="opt" onclick="ansQ('dc2',1,2,'Verifying the specialist is in-network matters, but the referral is the most critical HMO-specific requirement. Without a referral, the claim can be denied even if the specialist is in-network.','')">B. Is this specialist in-network for the patient's plan?</button>
+          <button type="button" class="opt" onclick="ansQ('dc2',2,2,'✅ CORRECT! HMO plans require a PCP referral before specialist visits. Without a verified referral from the patient\'s PCP, the HMO will deny the specialist claim regardless of everything else being correct. This is the #1 HMO front-desk failure.','HMO + specialist = verify PCP referral FIRST. No referral = denial, regardless of other factors.')">C. Is there a PCP referral on file for this specialist visit?</button>
+          <button type="button" class="opt" onclick="ansQ('dc2',3,2,'Deductible status affects patient collections but does not cause the type of denial described. Missing referral is the denial risk for HMO specialist visits.','')">D. Has the patient's deductible been met?</button>
+        </div>
+        <div class="rat" id="r-dc2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="chain-step step-active">
+    <div class="step-num">Step 3 — Multiple Coverage</div>
+    <div class="step-title">While verifying, the rep mentions this patient also has a secondary plan. What now?</div>
+    <div class="step-desc">During eligibility verification, the insurance representative mentions that Medicare is listed as a secondary payer for this patient.</div>
+    <div class="step-q">
+      <div id="dc3" class="qblock inline" style="margin-top:10px;">
+        <div class="qmeta">Q13 <span class="qpts">+10 pts</span></div>
+        <div class="qtxt">The front desk now knows this patient has two plans. What must the office do BEFORE the service is rendered?</div>
+        <div class="qopts">
+          <button type="button" class="opt" onclick="ansQ('dc3',0,3,'The office should bill in COB order — primary first. But before billing anything, the COB must be understood and documented at intake — not figured out during billing. And the referral/auth question is still unresolved.','')">A. Bill both plans simultaneously to save time</button>
+          <button type="button" class="opt" onclick="ansQ('dc3',1,3,'Telling the patient to decide payer order is incorrect. COB order is determined by federal and contractual rules — not patient preference. The office must determine the correct order.','')">B. Ask the patient to decide which plan to bill first</button>
+          <button type="button" class="opt" onclick="ansQ('dc3',2,3,'Ignoring the secondary plan would leave revenue on the table and potentially cause compliance issues. COB must be addressed at intake.','')">C. Ignore the secondary plan — only primary matters</button>
+          <button type="button" class="opt" onclick="ansQ('dc3',3,3,'✅ CORRECT! When multiple plans exist, the office must determine the correct COB order at intake — not during billing. This means verifying which plan is primary, which is secondary, updating the patient record, and ensuring claims are filed in the correct order. It also means confirming the referral requirement for the primary plan.','COB order must be determined at intake — not guessed at billing. Update the record before rendering service.')">D. Determine the correct COB order, update the record, and document both plans before rendering service</button>
+        </div>
+        <div class="rat" id="r-dc3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4 — Denial analysis -->
+  <div class="chain-step step-active">
+    <div class="step-num">Step 4 — Post-Denial Analysis</div>
+    <div class="step-title">The claim was denied. Work backward from the denial.</div>
+    <div class="step-desc">The denial reason states: "Referral not on file." The practice has been billing for 6 months without realizing this patient's plan required a referral.</div>
+    <div class="step-q">
+      <div id="dc4" class="qblock inline" style="margin-top:10px;">
+        <div class="qmeta">Q14 <span class="qpts">+10 pts</span></div>
+        <div class="qtxt">The denial says "referral not on file." Which front desk action — if it had been done correctly from the start — would have PREVENTED this denial entirely?</div>
+        <div class="qopts">
+          <button type="button" class="opt" onclick="ansQ('dc4',0,0,'✅ CORRECT! If the front desk had verified the plan type (HMO) and confirmed that HMO plans require a PCP referral for specialist visits BEFORE the first appointment, this denial chain would have been stopped before it started. The root cause is a failure to identify plan requirements at intake.','Root cause = front desk did not verify HMO referral requirement at intake. Prevention = plan-type-specific intake verification.')">A. Verifying the plan type and its referral requirements at the patient's first visit, before any service was rendered</button>
+          <button type="button" class="opt" onclick="ansQ('dc4',1,0,'Submitting the claim faster does not prevent a denial for a missing referral. The denial is about the referral — not the timing of submission.','')">B. Submitting the claim more quickly after each visit</button>
+          <button type="button" class="opt" onclick="ansQ('dc4',2,0,'The copay was collected — that did not cause this denial. The denial is specifically about the missing referral authorization.','')">C. Collecting the copay before every visit</button>
+          <button type="button" class="opt" onclick="ansQ('dc4',3,0,'Scheduling was not the root problem. The problem was failing to verify HMO-specific requirements (referral needed) at the time the patient was first established.','')">D. Scheduling the patient with a different specialist</button>
+        </div>
+        <div class="rat" id="r-dc4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wrap-up Q -->
+  <div class="ci-wrap">
+    <div class="ci-lbl">Final Check-In — Denial Prevention Mindset</div>
+    <div id="dc5" class="qblock inline">
+      <div class="qmeta">Q15 <span class="qpts">+10 pts</span></div>
+      <div class="qtxt">Which statement BEST captures the correct mindset for preventing front-desk-to-denial chains?</div>
+      <div class="qopts">
+        <button type="button" class="opt" onclick="ansQ('dc5',0,3,'Denials cannot be prevented by only verifying at the first visit. Medicaid eligibility changes monthly. Benefits can change at plan renewal. New authorizations may be needed for different services. Verification must be ongoing.','')">A. "Verify once at the first visit — if it was right then, it should still be right now."</button>
+        <button type="button" class="opt" onclick="ansQ('dc5',1,3,'Collecting copays up front is good practice but does not prevent plan-type, authorization, eligibility, or COB denials.','')">B. "Collect the copay before the visit — that is the best way to avoid issues."</button>
+        <button type="button" class="opt" onclick="ansQ('dc5',2,3,'Billing speed does not prevent the root causes of denial: incorrect plan type identification, missing referrals, eligibility lapses, and COB errors.','')">C. "Submit claims as quickly as possible to reduce the chance of denial."</button>
+        <button type="button" class="opt" onclick="ansQ('dc5',3,3,'✅ CORRECT! The correct mindset is proactive, structured intake verification for EVERY visit. This includes confirming active eligibility, identifying plan type and its specific requirements (referral? auth?), establishing correct COB order, and verifying benefits for the specific service. This is not a one-time task — it is a repeatable intake process.','Deny-proof intake: verify eligibility, plan type, referral/auth requirements, COB order, and benefits — every visit.')">D. "Verify eligibility, plan type, authorization requirements, and COB order — proactively — at every visit."</button>
+      </div>
+      <div class="rat" id="r-dc5"></div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:18px;">
+    <button type="button" class="btn btn-sage btn-lg" onclick="goTab(7);buildScoreboard()">🏆 View My Scoreboard →</button>
+  </div>
+</div></div>
+
+<!-- ═══════════════════════ TAB 7: SCOREBOARD ═══════════════════════ -->
+<div id="tab7" class="panel"><div class="page">
+  <div class="eyebrow">Part 1 Complete</div>
+  <h2 class="sh">🏆 Your Scoreboard</h2>
+  <p class="sp">Screenshot this screen and send it to your instructor.</p>
+
+  <div id="scoreboard-main">
+    <!-- Built dynamically by buildScoreboard() -->
+  </div>
+
+  <div style="background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;margin-top:20px;border:1px solid var(--border);">
+    <div style="font-size:.85rem;font-weight:800;color:var(--ink);margin-bottom:10px;">📌 Quick Score Reference</div>
+    <div class="section-prog" id="section-prog">
+      <div class="sp-row"><span class="sp-lbl">Unit 4 Overview</span><div class="sp-bar"><div class="sp-fill" id="prog-u4" style="width:0%"></div></div><span class="sp-pct" id="pct-u4">0%</span></div>
+      <div class="sp-row"><span class="sp-lbl">Primary / Secondary</span><div class="sp-bar"><div class="sp-fill" id="prog-ps" style="width:0%"></div></div><span class="sp-pct" id="pct-ps">0%</span></div>
+      <div class="sp-row"><span class="sp-lbl">Dependent &amp; Birthday Rule</span><div class="sp-bar"><div class="sp-fill" id="prog-br" style="width:0%"></div></div><span class="sp-pct" id="pct-br">0%</span></div>
+      <div class="sp-row"><span class="sp-lbl">Classify It</span><div class="sp-bar"><div class="sp-fill" id="prog-cl" style="width:0%"></div></div><span class="sp-pct" id="pct-cl">0%</span></div>
+      <div class="sp-row"><span class="sp-lbl">Denial Chain</span><div class="sp-bar"><div class="sp-fill" id="prog-dc" style="width:0%"></div></div><span class="sp-pct" id="pct-dc">0%</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;background:linear-gradient(135deg,var(--ink),var(--teal-t));border-radius:var(--r);padding:20px 22px;color:#fff;text-align:center;">
+    <div style="font-family:var(--fd);font-size:1.25rem;font-weight:900;margin-bottom:6px;">🎓 Part 1 is Complete!</div>
+    <p style="font-size:.85rem;color:rgba(255,255,255,.88);max-width:480px;margin:0 auto 16px;line-height:1.6;">Click the button below to email your score to your instructor. A copy will also go to your own email.</p>
+    <button type="button" onclick="sendScoreEmail()" style="background:#A8ECC8;color:#0D3D2A;border:none;border-radius:10px;padding:13px 28px;font-size:.9rem;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:6px;">📧 Send My Score to Instructor</button>
+    <div style="font-size:.74rem;color:rgba(255,255,255,.65);margin-top:6px;">Opens your email app — sends to hilaryhomaii@gmail.com with a copy to your email.</div>
+  </div>
+
+</div></div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <b>CBCS COB &amp; Patient Responsibility Interactive Mastery Lab — Part 1</b><br>
+  Developed and Instructed by <b>Hilary Homaii</b> · <a href="mailto:hilaryhomaii@gmail.com">hilaryhomaii@gmail.com</a>
+</footer>
+
+<script>
+'use strict';
+
+/* ── GLOBALS ── */
+let gScore = 0, gAnswered = 0, gCorrect = 0;
+let studentName = '', studentEmail = '';
+
+// Per-section tracking
+const sectionPoints = { u4: 0, ps: 0, br: 0, cl: 0, dc: 0 };
+const sectionMax    = { u4: 40, ps: 70, br: 70, cl: 60, dc: 60 };
+
+// T/F correct answers (revealId → 'T' or 'F')
+const TF_ANS = { 'tfr-br1': 'F', 'tfr-br2': 'T' };
+
+/* ── NOTIF ── */
+function notif(msg, bad) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 2600);
+}
+
+/* ── STATS ── */
+function updateStats() {
+  document.getElementById('gScore').textContent   = gScore;
+  document.getElementById('gCorrect').textContent = gCorrect;
+  document.getElementById('gAcc').textContent     =
+    gAnswered > 0 ? Math.round(gCorrect / gAnswered * 100) + '%' : '—';
+}
+
+/* ── TABS ── */
+function goTab(n) {
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('on', i === n));
+  document.querySelectorAll('.ntab').forEach((t, i) => t.classList.toggle('on', i === n));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── ACCORDION ── */
+function acc(id) {
+  const body = document.getElementById(id);
+  const hdr  = body.previousElementSibling;
+  const open = body.classList.contains('open');
+  body.classList.toggle('open', !open);
+  hdr.classList.toggle('open', !open);
+}
+
+/* ── SECTION DETECTION ── */
+function getSectionFromId(id) {
+  if (['u4q1','u4q2','u4q3','u4q4'].includes(id)) return 'u4';
+  if (['ps1','ps2','wpf1','wpf2','wpf3','wpf4'].includes(id)) return 'ps';
+  if (['br1','br2','br3','br4'].includes(id)) return 'br';
+  if (['cl1','cl2','cl3','cl4','cl5','cl6'].includes(id)) return 'cl';
+  if (['dc1','dc2','dc3','dc4','dc5'].includes(id)) return 'dc';
+  return null;
+}
+
+/* ── ANSWER QUESTION ──
+   ansQ(blockId, chosenIdx, correctIdx, ratText, clueText)
+   All buttons are type=button. dataset.done prevents double-answer.
+*/
+function ansQ(id, chosen, correct, rat, clue) {
+  const block = document.getElementById(id);
+  if (!block || block.dataset.done) return;
+  block.dataset.done = '1';
+
+  const opts  = block.querySelectorAll('.opt');
+  const ratEl = document.getElementById('r-' + id);
+  const ok    = (chosen === correct);
+
+  const correctLabel = opts[correct] ? opts[correct].textContent.trim() : '';
+
+  opts.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct)            btn.classList.add('ans-ok');
+    else if (i === chosen && !ok) btn.classList.add('ans-no');
+  });
+
+  gAnswered++;
+  if (ok) { gScore += 10; gCorrect++; notif('+10 pts ✓'); }
+  else     { notif('Review the rationale ↓', true); }
+  updateStats();
+
+  const section = getSectionFromId(id);
+  if (section && ok) {
+    sectionPoints[section] += 10;
+  }
+
+  if (ratEl) {
+    const ratText = (rat && rat !== 'undefined') ? rat
+      : (ok ? '✅ That is correct!' : `The correct answer is: ${correctLabel}`);
+    ratEl.classList.add('show');
+    ratEl.innerHTML =
+      `<div class="rat-h ${ok ? 'rh-ok' : 'rh-no'}">${ok ? '✅ Correct!' : '📖 Here\'s Why...'}</div>` +
+      `<div class="rat-b">${ratText}` +
+      (clue && clue !== 'undefined' ? `<div class="rat-clue">💡 ${clue}</div>` : '') +
+      `</div>`;
+  }
+}
+
+/* ── TRUE / FALSE ──
+   tfAns(btn, correctAnswer, explainText, revealId)
+   correctAnswer: 'T' or 'F'
+   Button starting with ✅ = True; ❌ = False.
+*/
+function tfAns(btn, correct, explain, revId) {
+  const card = btn.closest('.tf-card');
+  if (!card || card.dataset.done) return;
+  card.dataset.done = '1';
+
+  const isTrue = btn.textContent.trim().startsWith('✅');
+  const userAns = isTrue ? 'T' : 'F';
+  const ok = (userAns === correct);
+
+  card.querySelectorAll('.tf-btn').forEach(b => b.disabled = true);
+  btn.classList.add(ok ? 'tf-ok' : 'tf-no');
+
+  const rev = document.getElementById(revId);
+  if (rev) { rev.textContent = explain; rev.classList.add('show'); }
+
+  gAnswered++;
+  if (ok) {
+    gScore += 5; gCorrect++;
+    sectionPoints['br'] += 5;
+    notif('+5 pts ✓');
+  } else {
+    notif('Review below ↓', true);
+  }
+  updateStats();
+}
+
+/* ── WHO PAYS FIRST ──
+   wpfAns(sectionId, chosenIdx, correctIdx, ratText, clueText)
+*/
+function wpfAns(sectionId, chosen, correct, rat, clue) {
+  const wrap  = document.getElementById(sectionId);
+  if (!wrap || wrap.dataset.done) return;
+  wrap.dataset.done = '1';
+
+  const btns  = wrap.querySelectorAll('.wpf-choice');
+  const feedEl = document.getElementById(sectionId + '-feed');
+  const ok = (chosen === correct);
+
+  const correctLabel = btns[correct] ? btns[correct].textContent.trim() : '';
+
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct)            b.classList.add('wpf-ok');
+    else if (i === chosen && !ok) b.classList.add('wpf-no');
+  });
+
+  gAnswered++;
+  if (ok) { gScore += 10; gCorrect++; sectionPoints['ps'] += 10; notif('+10 pts ✓'); }
+  else    { notif('Review the explanation ↓', true); }
+  updateStats();
+
+  if (feedEl) {
+    const ratText = (rat && rat !== 'undefined') ? rat
+      : (ok ? '✅ Correct!' : `Correct: ${correctLabel}`);
+    feedEl.classList.add('show');
+    feedEl.style.background = ok ? 'var(--sage-l)' : 'var(--rose-l)';
+    feedEl.style.color      = ok ? 'var(--sage-t)'  : 'var(--rose-t)';
+    feedEl.style.border     = ok ? '1px solid var(--sage)' : '1px solid var(--rose)';
+    feedEl.style.borderRadius = 'var(--rs)';
+    feedEl.style.padding    = '9px 12px';
+    feedEl.innerHTML = `<strong>${ok ? '✅ Correct!' : '❌ Not quite.'}</strong> ${ratText}` +
+      (clue ? `<br><em style="font-size:.76rem;">💡 ${clue}</em>` : '');
+  }
+}
+
+/* ── CLASSIFY ──
+   classifyAns(itemId, chosen, correct, explanation)
+*/
+function classifyAns(itemId, chosen, correct, explanation) {
+  const item = document.getElementById(itemId);
+  if (!item || item.dataset.done) return;
+  item.dataset.done = '1';
+
+  const btns = item.querySelectorAll('.ctag:not(.cat-ok):not(.cat-wrong)');
+  btns.forEach(b => { b.disabled = true; });
+
+  const ok = (chosen === correct);
+  gAnswered++;
+  if (ok) { gScore += 10; gCorrect++; sectionPoints['cl'] += 10; notif('+10 pts ✓'); }
+  else    { notif('Review the explanation ↓', true); }
+  updateStats();
+
+  const feedEl = document.getElementById(itemId + '-feed');
+  if (feedEl) {
+    feedEl.classList.add('show');
+    feedEl.classList.add(ok ? 'feed-ok' : 'feed-no');
+    feedEl.innerHTML = `<strong>${ok ? '✅ Correct!' : '❌ Not quite.'}</strong> ${explanation}`;
+  }
+}
+
+/* ── STUDENT INFO ── */
+function updateStudentInfo() {
+  const name  = document.getElementById('student-name').value.trim();
+  const email = document.getElementById('student-email').value.trim();
+  const status = document.getElementById('entry-status');
+  if (name && email) {
+    status.textContent = `✅ Ready — ${name}`;
+    status.style.color = 'var(--sage-t)';
+  } else {
+    status.textContent = 'Enter your name and email to continue.';
+    status.style.color = 'var(--muted)';
+  }
+}
+
+function saveStudentInfo() {
+  const name  = document.getElementById('student-name').value.trim();
+  const email = document.getElementById('student-email').value.trim();
+  if (!name) { alert('Please enter your full name.'); return; }
+  if (!email) { alert('Please enter your email address.'); return; }
+  studentName  = name;
+  studentEmail = email;
+  notif('✅ Info saved! Starting the lab...');
+  setTimeout(() => goTab(2), 600);
+}
+
+/* ── SCOREBOARD ── */
+function buildScoreboard() {
+  const total  = gScore;
+  const maxPts = sectionMax.u4 + sectionMax.ps + sectionMax.br + sectionMax.cl + sectionMax.dc;
+  const pct    = Math.round(total / maxPts * 100);
+
+  let grade, gradeColor;
+  if (pct >= 90)      { grade = '⭐ Outstanding — Exam Ready';        gradeColor = '#2D6A4F'; }
+  else if (pct >= 75) { grade = '📚 Strong — Review Weak Areas';       gradeColor = '#0D7377'; }
+  else if (pct >= 60) { grade = '📖 Developing — Study Key Concepts';  gradeColor = '#D4810A'; }
+  else                { grade = '💪 Needs Review — Retake After Study'; gradeColor = '#9B2226'; }
+
+  const nameDisplay  = studentName  || '(Name not entered)';
+  const emailDisplay = studentEmail || '(Email not entered)';
+
+  document.getElementById('scoreboard-main').innerHTML = `
+    <div class="scoreboard">
+      <div style="font-family:var(--fd);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;opacity:.72;margin-bottom:6px;">PART 1 FINAL SCORE</div>
+      <div class="score-name">${nameDisplay}</div>
+      <div class="score-email">${emailDisplay}</div>
+      <div class="score-big">${total} <span style="font-size:1.5rem;opacity:.65;">/ ${maxPts}</span></div>
+      <div class="score-grade" style="color:#A8ECC8;">${grade}</div>
+      <div style="font-size:.82rem;opacity:.8;margin-bottom:14px;">${pct}% accuracy • ${gCorrect}/${gAnswered} questions correct</div>
+      <div class="score-detail">
+        <div class="sd-item"><div class="sd-val">${sectionPoints.u4}</div><div class="sd-lbl">Unit 4 Overview</div></div>
+        <div class="sd-item"><div class="sd-val">${sectionPoints.ps}</div><div class="sd-lbl">Primary / Secondary</div></div>
+        <div class="sd-item"><div class="sd-val">${sectionPoints.br}</div><div class="sd-lbl">Birthday Rule</div></div>
+        <div class="sd-item"><div class="sd-val">${sectionPoints.cl}</div><div class="sd-lbl">Classify It</div></div>
+        <div class="sd-item"><div class="sd-val">${sectionPoints.dc}</div><div class="sd-lbl">Denial Chain</div></div>
+      </div>
+      <div class="credit-box">
+        Developed and Instructed by <strong>Hilary Homaii</strong><br>
+        hilaryhomaii@gmail.com
+      </div>
+    </div>`;
+
+  // Update progress bars
+  function setBar(key) {
+    const pts = sectionPoints[key];
+    const max = sectionMax[key];
+    const p   = max > 0 ? Math.round(pts / max * 100) : 0;
+    const fill = document.getElementById('prog-' + key);
+    const pct  = document.getElementById('pct-' + key);
+    if (fill) fill.style.width = p + '%';
+    if (pct)  pct.textContent  = p + '%';
+  }
+  ['u4','ps','br','cl','dc'].forEach(setBar);
+}
+
+/* ── SEND SCORE EMAIL ── */
+function sendScoreEmail() {
+  const maxPts = sectionMax.u4 + sectionMax.ps + sectionMax.br + sectionMax.cl + sectionMax.dc;
+  const pct    = Math.round(gScore / maxPts * 100);
+  const name   = studentName  || '(Name not provided)';
+  const semail = studentEmail || '';
+
+  const subject = encodeURIComponent('CBCS COB Lab Part 1 Score — ' + name);
+  const body = encodeURIComponent(
+    'CBCS COB & Patient Responsibility — Part 1 Results\n' +
+    '============================================\n' +
+    'Student Name:  ' + name + '\n' +
+    'Student Email: ' + (semail || 'not provided') + '\n\n' +
+    'TOTAL SCORE:   ' + gScore + ' / ' + maxPts + ' (' + pct + '%)\n' +
+    'Questions:     ' + gCorrect + ' correct out of ' + gAnswered + ' answered\n\n' +
+    'Section Breakdown:\n' +
+    '  Unit 4 Overview:      ' + sectionPoints.u4 + ' / ' + sectionMax.u4 + '\n' +
+    '  Primary / Secondary:  ' + sectionPoints.ps + ' / ' + sectionMax.ps + '\n' +
+    '  Birthday Rule:        ' + sectionPoints.br + ' / ' + sectionMax.br + '\n' +
+    '  Classify It:          ' + sectionPoints.cl + ' / ' + sectionMax.cl + '\n' +
+    '  Denial Chain:         ' + sectionPoints.dc + ' / ' + sectionMax.dc + '\n\n' +
+    'Developed and Instructed by Hilary Homaii\nhilaryhomaii@gmail.com'
+  );
+
+  const instructor = 'hilaryhomaii@gmail.com';
+  const cc = semail ? encodeURIComponent(semail) : '';
+  const mailto = 'mailto:' + instructor +
+    (cc ? '?cc=' + cc + '&' : '?') +
+    'subject=' + subject + '&body=' + body;
+
+  window.location.href = mailto;
+}
+
+/* ── INIT ── */
+updateStats();
+</script>
+</body>
+</html>
